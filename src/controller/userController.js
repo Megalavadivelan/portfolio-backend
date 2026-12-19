@@ -162,10 +162,11 @@ async function googleAuth(req, res, next) {
   }
 
   if (
-    !payload?.sub ||
-    !payload.email ||
-    payload.email_verified !== true ||
-    !payload.name
+    typeof payload?.sub !== "string" ||
+    !payload.sub.trim() ||
+    typeof payload.email !== "string" ||
+    !payload.email.trim() ||
+    payload.email_verified !== true
   ) {
     return res.status(401).json({
       message: "Google authentication failed.",
@@ -178,8 +179,8 @@ async function googleAuth(req, res, next) {
     const emailUser = await User.findOne({ email });
 
     if (user && emailUser && user._id.toString() !== emailUser._id.toString()) {
-      return res.status(401).json({
-        message: "Google authentication failed.",
+      return res.status(403).json({
+        message: "Google account is not authorized.",
       });
     }
 
@@ -187,27 +188,19 @@ async function googleAuth(req, res, next) {
       user = emailUser;
     }
 
-    if (user) {
-      if (user.googleId && user.googleId !== payload.sub) {
-        return res.status(401).json({
-          message: "Google authentication failed.",
-        });
-      }
-
-      user.googleId = payload.sub;
-      user.name = payload.name;
-      user.profilePicture = payload.picture || undefined;
-      user.isVerified = true;
-      await user.save();
-    } else {
-      user = await User.create({
-        name: payload.name,
-        email,
-        googleId: payload.sub,
-        profilePicture: payload.picture,
-        authProvider: "google",
-        isVerified: true,
+    if (
+      !user ||
+      user.role !== "admin" ||
+      (user.googleId && user.googleId !== payload.sub)
+    ) {
+      return res.status(403).json({
+        message: "Google account is not authorized.",
       });
+    }
+
+    if (!user.googleId) {
+      user.googleId = payload.sub;
+      await user.save();
     }
 
     issueAuthCookie(res, user);
@@ -217,8 +210,8 @@ async function googleAuth(req, res, next) {
     });
   } catch (error) {
     if (isDuplicateKey(error)) {
-      return res.status(401).json({
-        message: "Google authentication failed.",
+      return res.status(403).json({
+        message: "Google account is not authorized.",
       });
     }
 

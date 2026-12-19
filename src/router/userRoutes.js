@@ -2,7 +2,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { body, param } = require("express-validator");
 const validateRequest = require("../middleware/validate");
-const protectPublicUser = require("../middleware/auth");
+const { protectPublicUser } = require("../middleware/auth");
 const userController = require("../controller/userController");
 
 const router = express.Router();

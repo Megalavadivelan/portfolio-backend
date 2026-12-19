@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../model/User");
 
-async function protectPublicUser(req, res, next) {
+async function authenticateUser(req, res, next) {
   const token = req.cookies?.userToken;
 
   if (!token) {
@@ -34,4 +34,21 @@ async function protectPublicUser(req, res, next) {
   }
 }
 
-module.exports = protectPublicUser;
+function protectPublicUser(req, res, next) {
+  return authenticateUser(req, res, next);
+}
+
+function protectAdmin(req, res, next) {
+  return authenticateUser(req, res, () => {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ message: "Admin authorization required." });
+    }
+
+    return next();
+  });
+}
+
+module.exports = {
+  protectPublicUser,
+  protectAdmin,
+};

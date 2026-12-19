@@ -2,7 +2,7 @@ const express = require("express");
 const { body, param } = require("express-validator");
 const skillController = require("../controller/skillController");
 const validateRequest = require("../middleware/validate");
-const protectPublicUser = require("../middleware/auth");
+const { protectAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -10,7 +10,7 @@ router.get("/", skillController.list);
 
 router.post(
   "/",
-  protectPublicUser,
+  protectAdmin,
   [
     body("name")
       .isString()
@@ -37,7 +37,7 @@ router.post(
 
 router.patch(
   "/:id",
-  protectPublicUser,
+  protectAdmin,
   [
     param("id").isMongoId().withMessage("Skill id is invalid."),
     body("name")
@@ -73,7 +73,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  protectPublicUser,
+  protectAdmin,
   param("id").isMongoId().withMessage("Skill id is invalid."),
   validateRequest,
   skillController.remove

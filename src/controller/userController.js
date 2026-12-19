@@ -1,11 +1,8 @@
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const { OAuth2Client } = require("google-auth-library");
 const User = require("../model/User");
 const { sendPasswordResetEmail } = require("../service/emailService");
-
-const googleClient = new OAuth2Client();
 
 function publicUser(user) {
   return {
@@ -141,84 +138,6 @@ async function login(req, res, next) {
   }
 }
 
-async function googleAuth(req, res, next) {
-  if (!process.env.GOOGLE_CLIENT_ID) {
-    return res.status(503).json({
-      message: "Google authentication is unavailable.",
-    });
-  }
-
-  let payload;
-  try {
-    const ticket = await googleClient.verifyIdToken({
-      idToken: req.body.credential,
-      audience: process.env.GOOGLE_CLIENT_ID,
-    });
-    payload = ticket.getPayload();
-  } catch {
-    return res.status(401).json({
-      message: "Google authentication failed.",
-    });
-  }
-
-  if (
-    typeof payload?.sub !== "string" ||
-    !payload.sub.trim() ||
-    typeof payload.email !== "string" ||
-    !payload.email.trim() ||
-    payload.email_verified !== true
-  ) {
-    return res.status(401).json({
-      message: "Google authentication failed.",
-    });
-  }
-
-  try {
-    const email = payload.email.toLowerCase().trim();
-    let user = await User.findOne({ googleId: payload.sub });
-    const emailUser = await User.findOne({ email });
-
-    if (user && emailUser && user._id.toString() !== emailUser._id.toString()) {
-      return res.status(403).json({
-        message: "Google account is not authorized.",
-      });
-    }
-
-    if (!user) {
-      user = emailUser;
-    }
-
-    if (
-      !user ||
-      user.role !== "admin" ||
-      (user.googleId && user.googleId !== payload.sub)
-    ) {
-      return res.status(403).json({
-        message: "Google account is not authorized.",
-      });
-    }
-
-    if (!user.googleId) {
-      user.googleId = payload.sub;
-      await user.save();
-    }
-
-    issueAuthCookie(res, user);
-    return res.json({
-      message: "Google authentication successful.",
-      user: publicUser(user),
-    });
-  } catch (error) {
-    if (isDuplicateKey(error)) {
-      return res.status(403).json({
-        message: "Google account is not authorized.",
-      });
-    }
-
-    return next(error);
-  }
-}
-
 function profile(req, res) {
   return res.json({ user: publicUser(req.user) });
 }
@@ -287,7 +206,6 @@ async function resetPassword(req, res, next) {
 module.exports = {
   signup,
   login,
-  googleAuth,
   profile,
   logout,
   forgotPassword,

@@ -21,19 +21,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false,
     },
-    googleId: {
-      type: String,
-      unique: true,
-      sparse: true,
-      select: false,
-    },
     profilePicture: {
       type: String,
       trim: true,
     },
     authProvider: {
       type: String,
-      enum: ["local", "google"],
+      enum: ["local"],
       required: true,
     },
     role: {

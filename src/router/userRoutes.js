@@ -70,19 +70,6 @@ router.post(
   userController.login
 );
 
-router.post(
-  "/google",
-  [
-    body("credential")
-      .isString()
-      .trim()
-      .notEmpty()
-      .withMessage("Google credential is required."),
-  ],
-  validateRequest,
-  userController.googleAuth
-);
-
 router.get("/profile", protectPublicUser, userController.profile);
 
 router.post("/logout", userController.logout);

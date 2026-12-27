@@ -33,7 +33,23 @@ function isLocalDevelopmentOrigin(origin) {
   }
 }
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    frameguard: false,
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        "frame-ancestors": [
+          "'self'",
+          "http://localhost:*",
+          "http://127.0.0.1:*",
+          ...allowedOrigins,
+        ],
+      },
+    },
+  })
+);
 app.use(
   cors({
     origin(origin, callback) {

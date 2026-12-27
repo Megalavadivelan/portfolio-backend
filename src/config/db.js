@@ -1,12 +1,32 @@
 const mongoose = require("mongoose");
 
+let connectionPromise;
+
 async function connectDatabase() {
-  if (!process.env.MONGO_URI) {
-    throw new Error("MONGO_URI is required.");
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+  if (!mongoUri) {
+    throw new Error("MONGODB_URI is required.");
   }
 
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log("MongoDB Connected Successfully");
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(mongoUri, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+      })
+      .then(() => mongoose)
+      .catch((error) => {
+        connectionPromise = undefined;
+        throw error;
+      });
+  }
+
+  return connectionPromise;
 }
 
 module.exports = connectDatabase;

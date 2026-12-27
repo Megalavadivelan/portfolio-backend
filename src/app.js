@@ -12,6 +12,8 @@ const experienceRoutes = require("./router/experienceRoutes");
 const projectRoutes = require("./router/projectRoutes");
 
 const app = express();
+app.set("trust proxy", 1);
+
 const allowedOrigins = new Set([
   process.env.FRONTEND_URL,
   "https://portfolio-frontend-nine-fawn.vercel.app",

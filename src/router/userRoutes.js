@@ -4,6 +4,7 @@ const { body, param } = require("express-validator");
 const validateRequest = require("../middleware/validate");
 const { protectPublicUser } = require("../middleware/auth");
 const userController = require("../controller/userController");
+const rateLimitKey = require("../config/rateLimit");
 
 const router = express.Router();
 
@@ -15,6 +16,7 @@ const authLimiter = rateLimit({
   limit: 10,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  keyGenerator: rateLimitKey,
   message: { message: "Too many attempts. Please try again later." },
 });
 

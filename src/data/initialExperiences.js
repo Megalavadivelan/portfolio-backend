@@ -1,0 +1,45 @@
+module.exports = [
+  {
+    type: "Internship",
+    role: "AI Powered Full Stack Intern",
+    companyName: "Ocean Academy",
+    startDate: new Date("2026-01-19T00:00:00.000Z"),
+    endDate: new Date("2026-02-19T00:00:00.000Z"),
+    duration: "1 Month",
+    displayOrder: 1,
+    description: [
+      "Developed a responsive Ocean Academy website clone using HTML, CSS, and JavaScript, replicating the original website's layout and user interface.",
+      "Built responsive web pages with a focus on user experience and cross-device compatibility.",
+      "Developed automation workflows using n8n to streamline repetitive tasks and integrate AI-powered features.",
+    ],
+    iconType: "graduation-cap",
+  },
+  {
+    type: "Internship",
+    role: "Python Developer",
+    companyName: "Cognifyz Technologies",
+    startDate: new Date("2026-03-04T00:00:00.000Z"),
+    endDate: new Date("2026-04-04T00:00:00.000Z"),
+    duration: "1 Month",
+    displayOrder: 2,
+    description: [
+      "Developed multiple Python programs including string operations, palindrome checker, and Fibonacci series.",
+      "Gained hands-on experience in problem-solving and file handling.",
+    ],
+    iconType: "cognifyz",
+  },
+  {
+    type: "Internship",
+    role: "Artificial Intelligence",
+    companyName: "CodSoft Technologies",
+    startDate: new Date("2026-10-08T00:00:00.000Z"),
+    endDate: new Date("2026-09-08T00:00:00.000Z"),
+    duration: "To be confirmed.",
+    displayOrder: 3,
+    description: [
+      "Built and delivered three AI tasks during the CodSoft internship—an Image Captioning system, a rule-based chatbot, and a Tic-Tac-Toe AI—and organized the implementations in GitHub.",
+      "Gained hands-on experience in NLP/vision workflows, conditional conversational logic, and game-decision algorithms through practical problem-solving.",
+    ],
+    iconType: "code",
+  },
+];

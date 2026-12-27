@@ -4,21 +4,49 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
 const authRoutes = require("./router/authRoutes");
-const resumeRoutes = require("./router/resumeRoutes");
+const certificateRoutes = require("./router/certificateRoutes");
+const createResumePdfRoutes = require("./router/resumePdfRoutes");
 const userRoutes = require("./router/userRoutes");
 const skillRoutes = require("./router/skillRoutes");
+const experienceRoutes = require("./router/experienceRoutes");
+const projectRoutes = require("./router/projectRoutes");
 
 const app = express();
-const allowedOrigins = [
+const allowedOrigins = new Set([
   process.env.FRONTEND_URL,
   "https://portfolio-frontend-nine-fawn.vercel.app",
-  "http://localhost:5173",
-].filter(Boolean);
+].filter(Boolean));
+
+function isLocalDevelopmentOrigin(origin) {
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
+
+  try {
+    const url = new URL(origin);
+    return (
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
 
 app.use(helmet());
 app.use(
   cors({
-    origin: [...new Set(allowedOrigins)],
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedOrigins.has(origin) ||
+        isLocalDevelopmentOrigin(origin)
+      ) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -32,9 +60,12 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/resume", resumeRoutes);
+app.use("/api/certificates", certificateRoutes());
+app.use("/api/resume", createResumePdfRoutes());
 app.use("/api/users", userRoutes);
 app.use("/api/skills", skillRoutes);
+app.use("/api/experiences", experienceRoutes);
+app.use("/api/projects", projectRoutes);
 
 app.use((req, res) => {
   return res.status(404).json({ message: "Route not found." });

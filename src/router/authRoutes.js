@@ -2,6 +2,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { body } = require("express-validator");
 const authController = require("../controller/authController");
+const requireAdmin = require("../middleware/adminAuth");
 const validateRequest = require("../middleware/validate");
 
 const router = express.Router();
@@ -13,6 +14,8 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Too many login attempts. Please try again later." },
 });
+
+router.get("/profile", requireAdmin, authController.profile);
 
 router.post(
   "/login",

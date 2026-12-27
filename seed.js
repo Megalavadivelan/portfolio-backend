@@ -4,8 +4,7 @@ const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const connectDatabase = require("./src/config/db");
 const Admin = require("./src/model/Admin");
-const Resume = require("./src/model/Resume");
-const initialResume = require("./src/data/initialResume");
+const seedExperiences = require("./src/service/experienceSeedService");
 
 const MIN_ADMIN_PASSWORD_LENGTH = 12;
 
@@ -47,13 +46,7 @@ async function seed() {
       console.log("Admin account already exists; password was not changed.");
     }
 
-    const resume = await Resume.findOne({ key: "primary" });
-    if (!resume) {
-      await Resume.create({ key: "primary", ...initialResume });
-      console.log("Initial resume data created.");
-    } else {
-      console.log("Resume data already exists; existing content was not changed.");
-    }
+    await seedExperiences();
   } finally {
     await mongoose.disconnect();
   }

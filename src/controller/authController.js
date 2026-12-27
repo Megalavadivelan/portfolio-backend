@@ -47,6 +47,16 @@ async function login(req, res, next) {
   }
 }
 
+function profile(req, res) {
+  return res.json({
+    admin: {
+      id: req.admin._id.toString(),
+      email: req.admin.email,
+    },
+  });
+}
+
 module.exports = {
   login,
+  profile,
 };
